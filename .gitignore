@@ -3,5 +3,5 @@
 /.vault/
 /sample-media/
 /bin/
-/ui/node_modules/
+node_modules/
 /ui/dist/
