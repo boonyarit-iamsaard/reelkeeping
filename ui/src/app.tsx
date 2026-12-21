@@ -30,15 +30,13 @@ import { titlebarDoubleClick, WindowControls } from "./window-controls";
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const DEFAULT_PIN = "1234";
 
-function MediaCard({
-  item,
-  cacheBust,
-  onOpen,
-}: Readonly<{
+interface MediaCardProps {
   item: ItemSummary;
   cacheBust: number;
   onOpen: (id: string) => void;
-}>) {
+}
+
+function MediaCard({ item, cacheBust, onOpen }: Readonly<MediaCardProps>) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const hoverTimer = useRef<number | null>(null);
   const [scrubReady, setScrubReady] = useState(false);
@@ -109,9 +107,11 @@ function MediaCard({
 
   return (
     <button
+      type="button"
       onClick={() => onOpen(item.id)}
       className="group flex flex-col overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-900/70 text-left transition hover:border-indigo-500/60 focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
     >
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: hover preview only; the card button is the control */}
       <div
         className="relative aspect-video w-full overflow-hidden bg-zinc-950"
         onMouseEnter={handleEnter}
@@ -210,19 +210,21 @@ function MediaCard({
   );
 }
 
+interface PlayerControlsProps {
+  item: ItemDetail;
+  playerState: PlayerState;
+  cacheBust: number;
+  sendCmd: (action: string, value?: number) => void;
+  onCaptureCover: () => void;
+}
+
 function PlayerControls({
   item,
   playerState,
   cacheBust,
   sendCmd,
   onCaptureCover,
-}: Readonly<{
-  item: ItemDetail;
-  playerState: PlayerState;
-  cacheBust: number;
-  sendCmd: (action: string, value?: number) => void;
-  onCaptureCover: () => void;
-}>) {
+}: Readonly<PlayerControlsProps>) {
   const [seekPreview, setSeekPreview] = useState<{
     ratio: number;
     idx: number;
@@ -304,6 +306,7 @@ function PlayerControls({
       {/* Transport controls */}
       <div className="flex items-center gap-2 text-xs">
         <button
+          type="button"
           onClick={() => sendCmd("seek-rel", -5000)}
           className="rounded-lg bg-zinc-900 p-1.5 text-zinc-200 hover:bg-zinc-800"
           title="-5s"
@@ -311,6 +314,7 @@ function PlayerControls({
           <SkipBack className="h-4 w-4" />
         </button>
         <button
+          type="button"
           onClick={() => sendCmd("toggle-pause")}
           className="rounded-lg bg-indigo-600 p-2 text-white hover:bg-indigo-500"
           title="Play / Pause (Space)"
@@ -322,6 +326,7 @@ function PlayerControls({
           )}
         </button>
         <button
+          type="button"
           onClick={() => sendCmd("seek-rel", 5000)}
           className="rounded-lg bg-zinc-900 p-1.5 text-zinc-200 hover:bg-zinc-800"
           title="+5s"
@@ -334,6 +339,7 @@ function PlayerControls({
         </span>
 
         <button
+          type="button"
           onClick={() => sendCmd("ab-loop")}
           className={`ml-2 flex items-center gap-1 rounded-md border px-2 py-1 ${
             playerState.loopA !== null
@@ -363,6 +369,7 @@ function PlayerControls({
 
         <div className="ml-auto flex items-center gap-2">
           <button
+            type="button"
             onClick={onCaptureCover}
             className="flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-zinc-200 hover:bg-zinc-800"
             title="Save current frame as custom cover"
@@ -371,6 +378,7 @@ function PlayerControls({
           </button>
 
           <button
+            type="button"
             onClick={() => sendCmd("toggle-mute")}
             className="rounded-lg bg-zinc-900 p-1.5 text-zinc-200 hover:bg-zinc-800"
           >
@@ -395,8 +403,12 @@ function PlayerControls({
   );
 }
 
+interface LockScreenProps {
+  onUnlock: () => void;
+}
+
 // Neutral Boss Key / Lock Screen
-function LockScreen({ onUnlock }: Readonly<{ onUnlock: () => void }>) {
+function LockScreen({ onUnlock }: Readonly<LockScreenProps>) {
   const [pinInput, setPinInput] = useState("");
   const [pinError, setPinError] = useState("");
   const pinRef = useRef<HTMLInputElement>(null);
@@ -414,6 +426,7 @@ function LockScreen({ onUnlock }: Readonly<{ onUnlock: () => void }>) {
 
   return (
     <div className="flex h-screen w-screen items-center justify-center bg-zinc-950">
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: titlebar gesture; the maximize button is the accessible path */}
       <div
         className="titlebar absolute inset-x-0 top-0 flex h-10 justify-end"
         onDoubleClick={titlebarDoubleClick}
@@ -452,7 +465,7 @@ function LockScreen({ onUnlock }: Readonly<{ onUnlock: () => void }>) {
   );
 }
 
-export default function App() {
+export function App() {
   const [volumes, setVolumes] = useState<Volume[]>([]);
   const [items, setItems] = useState<ItemSummary[]>([]);
   const [cacheBust, setCacheBust] = useState(1);
@@ -502,9 +515,9 @@ export default function App() {
         api.listVolumes(),
         api.listItems({
           query,
-          role: roleFilter || undefined,
-          minRating: minRating || undefined,
-          unwatched: unwatchedOnly || undefined,
+          role: roleFilter,
+          minRating,
+          unwatched: unwatchedOnly,
           random: randomSeed > 0,
         }),
       ]);
@@ -529,11 +542,7 @@ export default function App() {
     const off2 = api.onEvent("library:changed", () => {
       void refreshLibrary();
     });
-    const off3 = api.onEvent("player:state", (st) => {
-      if (st && typeof st === "object") {
-        setPlayerState(st as PlayerState);
-      }
-    });
+    const off3 = api.onEvent("player:state", setPlayerState);
     return () => {
       off1();
       off2();
@@ -549,13 +558,13 @@ export default function App() {
     }
     const rect = videoSlotRef.current.getBoundingClientRect();
     api
-      .playerSetBounds(
-        rect.left,
-        rect.top,
-        rect.width,
-        rect.height,
-        window.devicePixelRatio || 1,
-      )
+      .playerSetBounds({
+        x: rect.left,
+        y: rect.top,
+        width: rect.width,
+        height: rect.height,
+        dpr: window.devicePixelRatio || 1,
+      })
       .catch(() => {});
   }, [activeItem, locked, playerError]);
 
@@ -589,6 +598,13 @@ export default function App() {
     [showToast],
   );
 
+  const closePlayer = useCallback(async () => {
+    setPlayerError("");
+    await api.playerStop().catch(() => {});
+    setActiveItem(null);
+    await refreshLibrary();
+  }, [refreshLibrary]);
+
   // Keyboard shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -600,11 +616,10 @@ export default function App() {
       if (locked) {
         return;
       }
-      const el = e.target as HTMLInputElement;
       // The volume slider keeps focus after a click; shortcuts must still work then.
       if (
-        ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) &&
-        el.type !== "range"
+        e.target instanceof Element &&
+        e.target.matches('input:not([type="range"]), textarea, select')
       ) {
         return;
       }
@@ -632,7 +647,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeItem, locked, triggerBossKey, sendCmd]);
+  }, [activeItem, locked, triggerBossKey, sendCmd, closePlayer]);
 
   const openItem = async (id: string) => {
     setPlayerError("");
@@ -656,13 +671,6 @@ export default function App() {
     }
   };
 
-  const closePlayer = async () => {
-    setPlayerError("");
-    await api.playerStop().catch(() => {});
-    setActiveItem(null);
-    await refreshLibrary();
-  };
-
   const reloadDetail = async (id: string) => {
     const d = await api.getItemDetail(id);
     // A save triggered by leaving the player must not reopen it.
@@ -684,12 +692,12 @@ export default function App() {
       return;
     }
     const r = ratingOverride ?? activeItem.rating ?? 0;
-    await api.updateItemMeta(
-      activeItem.id,
-      editTitle || activeItem.title,
-      r,
-      editNotes,
-    );
+    await api.updateItemMeta({
+      itemId: activeItem.id,
+      title: editTitle || activeItem.title,
+      rating: r,
+      notes: editNotes,
+    });
     await reloadDetail(activeItem.id);
     showToast("Saved metadata");
   };
@@ -721,7 +729,11 @@ export default function App() {
     }
     const title =
       newMarkerTitle.trim() || `Mark @ ${formatTime(playerState.positionMs)}`;
-    await api.addMarker(activeItem.id, title, playerState.positionMs);
+    await api.addMarker({
+      itemId: activeItem.id,
+      title,
+      positionMs: playerState.positionMs,
+    });
     setNewMarkerTitle("");
     await reloadDetail(activeItem.id);
     showToast("Marker added");
@@ -749,12 +761,14 @@ export default function App() {
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#0a0b0e] text-zinc-100">
       {/* Top Bar */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: titlebar gesture; the maximize button is the accessible path */}
       <header
         className="titlebar flex h-14 shrink-0 items-center gap-3 border-b border-zinc-800/80 bg-zinc-950/90 pl-4 whitespace-nowrap"
         onDoubleClick={titlebarDoubleClick}
       >
         {activeItem ? (
           <button
+            type="button"
             onClick={closePlayer}
             className="flex items-center gap-1.5 rounded-lg bg-zinc-800 px-2.5 py-1.5 text-sm text-zinc-200 transition hover:bg-zinc-700"
           >
@@ -783,6 +797,7 @@ export default function App() {
             <div className="flex items-center gap-1">
               {["", "inbox", "library", "archive"].map((r) => (
                 <button
+                  type="button"
                   key={r || "all"}
                   onClick={() => setRoleFilter(r)}
                   className={`rounded-md px-2.5 py-1 text-xs font-medium capitalize transition ${
@@ -797,6 +812,7 @@ export default function App() {
             </div>
 
             <button
+              type="button"
               onClick={() => setMinRating((r) => (r === 4 ? 0 : 4))}
               className={`flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs transition ${
                 minRating >= 4
@@ -809,6 +825,7 @@ export default function App() {
             </button>
 
             <button
+              type="button"
               onClick={() => setUnwatchedOnly((u) => !u)}
               className={`rounded-md border px-2.5 py-1 text-xs transition ${
                 unwatchedOnly
@@ -820,6 +837,7 @@ export default function App() {
             </button>
 
             <button
+              type="button"
               onClick={() => setRandomSeed((s) => (s === 0 ? Date.now() : 0))}
               className={`rounded-md border p-1.5 transition ${
                 randomSeed > 0
@@ -837,6 +855,7 @@ export default function App() {
           {!activeItem && (
             <>
               <button
+                type="button"
                 onClick={async () => {
                   try {
                     const res = await api.addVolumeWithDialog("library");
@@ -855,6 +874,7 @@ export default function App() {
                 <span className="hidden xl:inline">Add Folder</span>
               </button>
               <button
+                type="button"
                 onClick={async () => {
                   setScanning(true);
                   const results = await api.rescanAll();
@@ -878,6 +898,7 @@ export default function App() {
             </>
           )}
           <button
+            type="button"
             onClick={triggerBossKey}
             className="flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-red-700/60 hover:bg-red-950/70 hover:text-red-200"
             title="Boss Key (Ctrl+Shift+H)"
@@ -982,6 +1003,7 @@ export default function App() {
               <div className="flex items-center gap-1 pt-1">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
+                    type="button"
                     key={n}
                     onClick={() =>
                       handleSaveMeta(activeItem.rating === n ? 0 : n)
@@ -1031,6 +1053,7 @@ export default function App() {
                   >
                     {t}
                     <button
+                      type="button"
                       onClick={async () => {
                         await api.removeTag(activeItem.id, t);
                         await reloadDetail(activeItem.id);
@@ -1070,6 +1093,7 @@ export default function App() {
                   >
                     {p}
                     <button
+                      type="button"
                       onClick={async () => {
                         await api.removePerformer(activeItem.id, p);
                         await reloadDetail(activeItem.id);
@@ -1122,6 +1146,7 @@ export default function App() {
                     className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900 px-2 py-1.5 hover:border-amber-500/40"
                   >
                     <button
+                      type="button"
                       onClick={() =>
                         api.playerCommand("seek-abs", m.positionMs)
                       }
@@ -1133,6 +1158,7 @@ export default function App() {
                       <span className="truncate text-zinc-200">{m.title}</span>
                     </button>
                     <button
+                      type="button"
                       onClick={async () => {
                         await api.deleteMarker(m.id);
                         await reloadDetail(activeItem.id);

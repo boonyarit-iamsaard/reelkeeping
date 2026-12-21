@@ -3,7 +3,7 @@ import type { MouseEvent } from "react";
 import { useEffect, useState } from "react";
 
 export function titlebarDoubleClick(e: MouseEvent) {
-  if ((e.target as HTMLElement).closest("button, input")) {
+  if (e.target instanceof Element && e.target.closest("button, input")) {
     return;
   }
   window.runtime?.WindowToggleMaximise();
@@ -34,6 +34,7 @@ export function WindowControls() {
   return (
     <div className="flex shrink-0 self-stretch">
       <button
+        type="button"
         className={`${base} hover:bg-zinc-800`}
         aria-label="Minimize"
         onClick={() => window.runtime?.WindowMinimise()}
@@ -41,6 +42,7 @@ export function WindowControls() {
         <Minus className="h-4 w-4" />
       </button>
       <button
+        type="button"
         className={`${base} hover:bg-zinc-800`}
         aria-label={maximised ? "Restore" : "Maximize"}
         onClick={() => window.runtime?.WindowToggleMaximise()}
@@ -52,6 +54,7 @@ export function WindowControls() {
         )}
       </button>
       <button
+        type="button"
         className={`${base} hover:bg-red-600 hover:text-white`}
         aria-label="Close"
         onClick={() => window.runtime?.Quit()}

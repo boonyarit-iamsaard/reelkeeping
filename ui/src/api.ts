@@ -4,7 +4,7 @@ export interface Volume {
   kind: string;
   role: "inbox" | "library" | "archive";
   mountPath: string;
-  lastSeenAt?: number;
+  lastSeenAt: number | null;
   online: boolean;
   itemCount: number;
 }
@@ -26,16 +26,16 @@ export interface Marker {
   itemId: string;
   title: string;
   positionMs: number;
-  endMs?: number;
-  primaryTagId?: string;
+  endMs: number | null;
+  primaryTagId: string | null;
   createdAt: number;
 }
 
 export interface ItemSummary {
   id: string;
   title: string;
-  rating?: number;
-  primaryFileId?: string;
+  rating: number | null;
+  primaryFileId: string | null;
   container: string;
   videoCodec: string;
   audioCodec: string;
@@ -101,6 +101,33 @@ export interface PlayerState {
   error: string;
 }
 
+interface BackendEvents {
+  "media:updated": [id: string];
+  "library:changed": [];
+  "player:state": [state: PlayerState];
+}
+
+interface ItemMetaUpdate {
+  itemId: string;
+  title: string;
+  rating: number;
+  notes: string;
+}
+
+interface NewMarker {
+  itemId: string;
+  title: string;
+  positionMs: number;
+}
+
+interface PlayerBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  dpr: number;
+}
+
 declare global {
   interface Window {
     go?: {
@@ -147,16 +174,18 @@ declare global {
       };
     };
     runtime?: {
-      EventsOn: (
-        eventName: string,
-        callback: (...data: unknown[]) => void,
+      EventsOn: <Name extends keyof BackendEvents>(
+        eventName: Name,
+        callback: (...data: BackendEvents[Name]) => void,
       ) => () => void;
       WindowMinimise: () => void;
       WindowToggleMaximise: () => void;
       WindowIsMaximised: () => Promise<boolean>;
       Quit: () => void;
     };
-    wails?: { flags: { enableResize: boolean; resizeEdge?: string } };
+    wails?: {
+      flags: { enableResize: boolean; resizeEdge?: string | undefined };
+    };
   }
 }
 
@@ -177,12 +206,13 @@ export const api = {
   getItemDetail: (itemId: string) => app().GetItemDetail(itemId),
   listTags: () => app().ListTags(),
   listPerformers: () => app().ListPerformers(),
-  updateItemMeta: (
-    itemId: string,
-    title: string,
-    rating: number,
-    notes: string,
-  ) => app().UpdateItemMeta(itemId, title, rating, notes),
+  updateItemMeta: ({
+    itemId,
+    title,
+    rating,
+    notes,
+  }: Readonly<ItemMetaUpdate>) =>
+    app().UpdateItemMeta(itemId, title, rating, notes),
   addTag: (itemId: string, tagName: string) => app().AddTag(itemId, tagName),
   removeTag: (itemId: string, tagName: string) =>
     app().RemoveTag(itemId, tagName),
@@ -190,19 +220,22 @@ export const api = {
     app().AddPerformer(itemId, name),
   removePerformer: (itemId: string, name: string) =>
     app().RemovePerformer(itemId, name),
-  addMarker: (itemId: string, title: string, positionMs: number) =>
+  addMarker: ({ itemId, title, positionMs }: Readonly<NewMarker>) =>
     app().AddMarker(itemId, title, positionMs),
   deleteMarker: (markerId: string) => app().DeleteMarker(markerId),
   playItem: (itemId: string) => app().PlayItem(itemId),
-  playerSetBounds: (x: number, y: number, w: number, h: number, dpr: number) =>
-    app().PlayerSetBounds(x, y, w, h, dpr),
+  playerSetBounds: ({ x, y, width, height, dpr }: Readonly<PlayerBounds>) =>
+    app().PlayerSetBounds(x, y, width, height, dpr),
   playerHide: () => app().PlayerHide(),
   playerStop: () => app().PlayerStop(),
   playerCommand: (action: string, value = 0) =>
     app().PlayerCommand(action, value),
   captureFrameCover: (itemId: string) => app().CaptureFrameCover(itemId),
   bossKeyActivate: () => app().BossKeyActivate(),
-  onEvent: (name: string, cb: (...data: unknown[]) => void) => {
+  onEvent: <Name extends keyof BackendEvents>(
+    name: Name,
+    cb: (...data: BackendEvents[Name]) => void,
+  ) => {
     if (!window.runtime?.EventsOn) {
       return () => {};
     }
