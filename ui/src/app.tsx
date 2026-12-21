@@ -32,7 +32,7 @@ import {
   type Volume,
 } from './api'
 import iconUrl from './icon.svg'
-import { WindowControls, titlebarDoubleClick } from './WindowControls'
+import { WindowControls, titlebarDoubleClick } from './window-controls'
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2]
 const DEFAULT_PIN = '1234'
