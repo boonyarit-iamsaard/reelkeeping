@@ -1,4 +1,17 @@
 {
-  // Tailwind's @tailwind / @apply are not known to VS Code's built-in CSS checker.
+  "biome.enabled": true,
+  "editor.defaultFormatter": "biomejs.biome",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.biome": "explicit",
+    "source.organizeImports.biome": "explicit"
+  },
+  "[go]": {
+    "editor.defaultFormatter": "golang.go"
+  },
+  "[html][markdown][yaml]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  // Tailwind's @theme / @apply are not known to VS Code's built-in CSS checker.
   "css.lint.unknownAtRules": "ignore"
 }
