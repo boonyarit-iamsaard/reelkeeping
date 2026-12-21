@@ -14,11 +14,11 @@ import (
 
 	wailsRuntime "github.com/wailsapp/wails/v2/pkg/runtime"
 
-	"reelkeeping-spike/internal/catalog"
-	"reelkeeping-spike/internal/jobs"
-	"reelkeeping-spike/internal/player"
-	"reelkeeping-spike/internal/storage"
-	"reelkeeping-spike/internal/tools"
+	"reelkeeping/internal/catalog"
+	"reelkeeping/internal/jobs"
+	"reelkeeping/internal/player"
+	"reelkeeping/internal/storage"
+	"reelkeeping/internal/tools"
 )
 
 // App binds the Go core to the Wails frontend.
@@ -36,7 +36,7 @@ type App struct {
 	currentItem string
 }
 
-// NewApp constructs the spike application controller.
+// NewApp constructs the application controller.
 func NewApp(vaultDir string) *App {
 	return &App{
 		vaultDir: vaultDir,

@@ -63,7 +63,7 @@ Playback was tested with four short H.264 clips on one PC. A small real folder (
 
 Fix these during the real repo setup:
 
-- **WebView2 data leaves the vault:** the spike leaves it at the Wails default, `%APPDATA%\reelkeeping-spike.exe`. Point `WebviewUserDataPath` inside the vault.
+- **WebView2 data leaves the vault:** the spike leaves it at the Wails default, `%APPDATA%\reelkeeping.exe`. Point `WebviewUserDataPath` inside the vault.
 - **Schema has no versioning:** the spike only runs `CREATE TABLE IF NOT EXISTS`. Add real migrations before there is data worth keeping.
 - **Short seeks may snap to keyframes:** in one clip `→` jumped to 8.3 s instead of 5 s. Try mpv's exact seeking for the arrow keys.
 - **The vault cannot be moved:** cover and storyboard paths are stored as absolute paths. Store them relative to the vault.

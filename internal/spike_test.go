@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"reelkeeping-spike/internal/catalog"
-	"reelkeeping-spike/internal/jobs"
-	"reelkeeping-spike/internal/storage"
-	"reelkeeping-spike/internal/tools"
+	"reelkeeping/internal/catalog"
+	"reelkeeping/internal/jobs"
+	"reelkeeping/internal/storage"
+	"reelkeeping/internal/tools"
 )
 
 func TestOfflineSafeScanAndRenamePreservesMetadata(t *testing.T) {

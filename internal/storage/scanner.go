@@ -15,7 +15,7 @@ import (
 	"github.com/fsnotify/fsnotify"
 	"lukechampine.com/blake3"
 
-	"reelkeeping-spike/internal/catalog"
+	"reelkeeping/internal/catalog"
 )
 
 const MarkerFileName = ".reelkeeping-volume.json"

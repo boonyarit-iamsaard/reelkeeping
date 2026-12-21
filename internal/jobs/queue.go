@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"reelkeeping-spike/internal/catalog"
-	"reelkeeping-spike/internal/tools"
+	"reelkeeping/internal/catalog"
+	"reelkeeping/internal/tools"
 )
 
 const settingsVersion = 1

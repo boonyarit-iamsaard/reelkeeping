@@ -369,7 +369,7 @@ function LockScreen({ onUnlock }: Readonly<{ onUnlock: () => void }>) {
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault()
     if (pinInput === DEFAULT_PIN) onUnlock()
-    else setPinError('Incorrect PIN (spike default: 1234)')
+    else setPinError('Incorrect PIN (default: 1234)')
   }
 
   return (
@@ -386,7 +386,7 @@ function LockScreen({ onUnlock }: Readonly<{ onUnlock: () => void }>) {
           <span>Workspace Locked</span>
         </div>
         <p className="text-xs text-zinc-500">
-          Playback paused and muted. Enter PIN to continue (spike default: <code>1234</code>).
+          Playback paused and muted. Enter PIN to continue (default: <code>1234</code>).
         </p>
         <input
           type="password"
@@ -674,7 +674,7 @@ export default function App() {
           <div className="hidden lg:flex items-center gap-2 font-semibold tracking-tight text-sm text-zinc-200 pr-2">
             <img src={iconUrl} alt="" className="w-6 h-6" />
             <span>
-              Reelkeeping <span className="text-xs text-indigo-400 font-normal">spike</span>
+              Reelkeeping
             </span>
           </div>
         )}

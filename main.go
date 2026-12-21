@@ -12,7 +12,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
-	"reelkeeping-spike/internal/tools"
+	"reelkeeping/internal/tools"
 )
 
 //go:embed all:ui/dist
@@ -26,7 +26,7 @@ func main() {
 	mediaHandler := app.MediaHandler()
 
 	err := wails.Run(&options.App{
-		Title:            "Reelkeeping (Spike)",
+		Title:            "Reelkeeping",
 		Width:            1380,
 		Height:           860,
 		MinWidth:         960,
@@ -47,7 +47,7 @@ func main() {
 		},
 		// Two copies would share one library and attach video to each other's window.
 		SingleInstanceLock: &options.SingleInstanceLock{
-			UniqueId: "reelkeeping-spike",
+			UniqueId: "reelkeeping",
 			OnSecondInstanceLaunch: func(options.SecondInstanceData) {
 				runtime.WindowUnminimise(app.ctx)
 				runtime.Show(app.ctx)

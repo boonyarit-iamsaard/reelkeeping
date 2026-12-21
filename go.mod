@@ -1,4 +1,4 @@
-module reelkeeping-spike
+module reelkeeping
 
 go 1.25
 

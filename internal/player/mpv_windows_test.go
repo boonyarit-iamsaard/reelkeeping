@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"reelkeeping-spike/internal/tools"
+	"reelkeeping/internal/tools"
 )
 
 func TestMPVNamedPipeIPC(t *testing.T) {

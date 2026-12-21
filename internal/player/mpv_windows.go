@@ -20,7 +20,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"reelkeeping-spike/internal/tools"
+	"reelkeeping/internal/tools"
 )
 
 var (
@@ -344,7 +344,7 @@ func (c *pipeConn) SetReadDeadline(t time.Time) error  { return nil }
 func (c *pipeConn) SetWriteDeadline(t time.Time) error { return nil }
 
 func findCurrentProcessMainWindow() uintptr {
-	title, err := syscall.UTF16PtrFromString("Reelkeeping (Spike)")
+	title, err := syscall.UTF16PtrFromString("Reelkeeping")
 	if err == nil {
 		hwnd, _, _ := procFindWindowW.Call(0, uintptr(unsafe.Pointer(title)))
 		if hwnd != 0 {
