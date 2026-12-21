@@ -1,0 +1,17 @@
+# Biome formats code, JSON and CSS; Prettier formats what Biome cannot:
+# Markdown, YAML and HTML. This stops a stray `prettier --write` on the rest.
+*.ts
+*.tsx
+*.js
+*.mjs
+*.json
+*.jsonc
+*.css
+*.svg
+
+pnpm-lock.yaml
+node_modules
+dist
+/.tools/
+/.vault/
+/sample-media/
