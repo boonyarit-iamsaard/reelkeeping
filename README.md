@@ -11,7 +11,7 @@ design, open questions, and build plan are in
 ## Requirements
 
 - Windows 10 or 11 with the WebView2 runtime (included in Windows 11)
-- Go 1.25 or newer
+- Go 1.26 or newer
 - Node.js 24.22.1 or newer, with Corepack enabled (`corepack enable`) for pnpm
 - `ffmpeg.exe`, `ffprobe.exe`, and `mpv.exe`, either on `PATH` or here:
 
