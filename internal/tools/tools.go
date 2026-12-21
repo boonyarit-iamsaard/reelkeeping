@@ -76,7 +76,7 @@ func CandidateBases() []string {
 	if exe, err := os.Executable(); err == nil {
 		dir := filepath.Dir(exe)
 		add(dir)
-		add(filepath.Dir(dir)) // e.g. spike/bin/app.exe -> spike/
+		add(filepath.Dir(dir)) // e.g. bin/app.exe -> repo root
 	}
 	return out
 }

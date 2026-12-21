@@ -1,7 +1,7 @@
-# Spike runtime artifacts and local tools
-spike/.tools/
-spike/.vault/
-spike/sample-media/
-spike/bin/
-spike/ui/node_modules/
-spike/ui/dist/
+# Runtime artifacts and local tools
+/.tools/
+/.vault/
+/sample-media/
+/bin/
+/ui/node_modules/
+/ui/dist/

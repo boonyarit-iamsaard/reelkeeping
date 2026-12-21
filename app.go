@@ -86,7 +86,7 @@ func (a *App) startup(ctx context.Context) {
 	a.initVolumes()
 }
 
-// initVolumes registers existing inbox volumes with the watcher, or auto-adds spike/sample-media on first run.
+// initVolumes registers existing inbox volumes with the watcher, or auto-adds sample-media on first run.
 func (a *App) initVolumes() {
 	vols, _ := a.db.ListVolumes()
 	if len(vols) > 0 {

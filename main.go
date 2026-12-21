@@ -68,7 +68,7 @@ func main() {
 }
 
 func resolveVaultDir() string {
-	// Reuse an existing vault so double-clicking bin/*.exe opens the same library as running from spike/.
+	// Reuse an existing vault so double-clicking bin/*.exe opens the same library as running from the repo root.
 	for _, base := range tools.CandidateBases() {
 		dir := filepath.Join(base, vaultDirName)
 		if info, err := os.Stat(dir); err == nil && info.IsDir() {
