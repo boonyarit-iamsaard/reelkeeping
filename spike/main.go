@@ -15,7 +15,7 @@ import (
 	"reelkeeping-spike/internal/tools"
 )
 
-//go:embed all:frontend/dist
+//go:embed all:ui/dist
 var assets embed.FS
 
 const vaultDirName = ".vault"

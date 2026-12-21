@@ -3,5 +3,5 @@ spike/.tools/
 spike/.vault/
 spike/sample-media/
 spike/bin/
-spike/frontend/node_modules/
-spike/frontend/dist/
+spike/ui/node_modules/
+spike/ui/dist/
