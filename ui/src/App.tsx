@@ -99,7 +99,7 @@ function MediaCard({
   return (
     <button
       onClick={() => onOpen(item.id)}
-      className="group text-left rounded-xl overflow-hidden bg-zinc-900/70 border border-zinc-800/80 hover:border-indigo-500/60 transition flex flex-col focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      className="group text-left rounded-xl overflow-hidden bg-zinc-900/70 border border-zinc-800/80 hover:border-indigo-500/60 transition flex flex-col focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
     >
       <div
         className="relative aspect-video w-full bg-zinc-950 overflow-hidden"
@@ -266,7 +266,7 @@ function PlayerControls({
             <div
               key={m.id}
               title={`${m.title} (${formatTime(m.positionMs)})`}
-              className="absolute top-1/2 -translate-y-1/2 w-1.5 h-3.5 rounded-sm bg-amber-400 pointer-events-none"
+              className="absolute top-1/2 -translate-y-1/2 w-1.5 h-3.5 rounded-xs bg-amber-400 pointer-events-none"
               style={{ left: `${Math.min(99, (m.positionMs / duration) * 100)}%` }}
             />
           ))}
@@ -394,7 +394,7 @@ function LockScreen({ onUnlock }: Readonly<{ onUnlock: () => void }>) {
           value={pinInput}
           onChange={(e) => setPinInput(e.target.value)}
           placeholder="PIN"
-          className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-zinc-100 text-sm focus:outline-none focus:border-indigo-500"
+          className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-zinc-100 text-sm focus:outline-hidden focus:border-indigo-500"
         />
         {pinError && <div className="text-xs text-red-400">{pinError}</div>}
         <button
@@ -687,7 +687,7 @@ export default function App() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search Thai or English titles…"
-                className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-500"
+                className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-hidden focus:border-indigo-500"
               />
             </div>
 
@@ -859,7 +859,7 @@ export default function App() {
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
                 onBlur={() => handleSaveMeta()}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-100 text-sm focus:outline-none focus:border-indigo-500"
+                className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-100 text-sm focus:outline-hidden focus:border-indigo-500"
               />
               <div className="flex items-center gap-1 pt-1">
                 {[1, 2, 3, 4, 5].map((n) => (
@@ -923,7 +923,7 @@ export default function App() {
                   value={newTag}
                   onChange={(e) => setNewTag(e.target.value)}
                   placeholder="Add tag…"
-                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-indigo-500"
+                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-100 focus:outline-hidden focus:border-indigo-500"
                 />
                 <button
                   type="submit"
@@ -962,7 +962,7 @@ export default function App() {
                   value={newPerformer}
                   onChange={(e) => setNewPerformer(e.target.value)}
                   placeholder="Add performer…"
-                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-indigo-500"
+                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-100 focus:outline-hidden focus:border-indigo-500"
                 />
                 <button
                   type="submit"
@@ -983,7 +983,7 @@ export default function App() {
                   value={newMarkerTitle}
                   onChange={(e) => setNewMarkerTitle(e.target.value)}
                   placeholder={`Mark @ ${formatTime(playerState.positionMs)}`}
-                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-100 focus:outline-none focus:border-indigo-500"
+                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-100 focus:outline-hidden focus:border-indigo-500"
                 />
                 <button
                   type="submit"
@@ -1033,7 +1033,7 @@ export default function App() {
                 onChange={(e) => setEditNotes(e.target.value)}
                 onBlur={() => handleSaveMeta()}
                 placeholder="Notes…"
-                className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-100 resize-none focus:outline-none focus:border-indigo-500"
+                className="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-100 resize-none focus:outline-hidden focus:border-indigo-500"
               />
             </div>
           </aside>

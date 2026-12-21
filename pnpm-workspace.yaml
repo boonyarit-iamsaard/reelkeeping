@@ -1,7 +1,5 @@
 packages:
   - ui
-allowBuilds:
-  esbuild: true
 
 dangerouslyAllowAllBuilds: false
 # Makes a skipped build a hard failure, not a silent one.
