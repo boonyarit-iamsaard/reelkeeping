@@ -8,12 +8,17 @@
     "build:app": "go build -tags desktop,production -ldflags \"-H windowsgui\" -o bin/reelkeeping.exe .",
     "build:ui": "pnpm --filter reelkeeping-ui build",
     "check": "biome check --write",
+    "ci": "pnpm lint && pnpm format:check && pnpm lint:md && pnpm types:check && pnpm build:ui && pnpm vet && pnpm test && pnpm build:app",
     "fix": "pnpm check && pnpm format && pnpm lint:md:fix",
     "format": "prettier --write \"**/*.{md,yaml,yml,html}\"",
     "format:check": "prettier --check \"**/*.{md,yaml,yml,html}\"",
     "lint": "biome ci --error-on-warnings",
     "lint:md": "markdownlint \"**/*.md\" --ignore-path .gitignore --ignore CLAUDE.md",
-    "lint:md:fix": "markdownlint --fix \"**/*.md\" --ignore-path .gitignore --ignore CLAUDE.md"
+    "lint:md:fix": "markdownlint --fix \"**/*.md\" --ignore-path .gitignore --ignore CLAUDE.md",
+    "prepare": "husky",
+    "test": "go test ./...",
+    "types:check": "tsc && pnpm --filter reelkeeping-ui types:check",
+    "vet": "go vet ./..."
   },
   "packageManager": "pnpm@11.28.2+sha512.755ce2fe3c05bfd7bb412b42aff3c5c55cd38c529c6eca810475497ae36746c571e4b6e1814e6e7e4b97d7ee864b8a0e44673c3b297a50e0ac28771c5ce15d27",
   "engines": {
@@ -30,5 +35,19 @@
     "markdownlint-cli": "^0.50.1",
     "prettier": "^3.10.2",
     "typescript": "^5"
+  },
+  "lint-staged": {
+    "*.{js,ts,cjs,mjs,jsx,tsx,json,jsonc,css}": [
+      "biome check --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true"
+    ],
+    "*.{md,yaml,yml,html}": [
+      "prettier --check"
+    ],
+    "*.md": [
+      "markdownlint --ignore CLAUDE.md"
+    ],
+    "*.go": [
+      "gofmt -w"
+    ]
   }
 }
