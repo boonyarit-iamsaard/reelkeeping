@@ -1,0 +1,4 @@
+{
+  // Tailwind's @tailwind / @apply are not known to VS Code's built-in CSS checker.
+  "css.lint.unknownAtRules": "ignore"
+}

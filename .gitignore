@@ -1,0 +1,7 @@
+# Spike runtime artifacts and local tools
+spike/.tools/
+spike/.vault/
+spike/sample-media/
+spike/bin/
+spike/frontend/node_modules/
+spike/frontend/dist/

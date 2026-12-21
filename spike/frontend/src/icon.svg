@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c7ffb"/>
+      <stop offset="1" stop-color="#3f33c9"/>
+    </linearGradient>
+    <mask id="holes">
+      <rect width="256" height="256" fill="#fff"/>
+      <circle cx="120" cy="77" r="20"/>
+      <circle cx="161" cy="107" r="20"/>
+      <circle cx="145" cy="155" r="20"/>
+      <circle cx="95" cy="155" r="20"/>
+      <circle cx="79" cy="107" r="20"/>
+      <circle cx="120" cy="120" r="8"/>
+    </mask>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <!-- film reel with its loose end -->
+  <g fill="#fff" mask="url(#holes)">
+    <circle cx="120" cy="120" r="82"/>
+    <path d="M120 180h88a10 10 0 0 1 10 10v2a10 10 0 0 1-10 10h-88z"/>
+  </g>
+</svg>
