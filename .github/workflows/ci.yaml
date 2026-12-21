@@ -69,6 +69,10 @@ jobs:
           check-latest: true
           cache: pnpm
 
+      # On Windows the first shim stays tied to the runner's own Node.
+      - name: Enable corepack for the installed Node
+        run: corepack enable
+
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
