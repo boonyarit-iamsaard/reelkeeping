@@ -134,7 +134,7 @@ function MediaCard({ item, cacheBust, onOpen }: Readonly<MediaCardProps>) {
         <div className="absolute top-2 left-2 flex items-center gap-1">
           {!item.online && (
             <span className="rounded bg-amber-500/90 px-1.5 py-0.5 text-[10px] font-semibold text-black">
-              OFFLINE
+              {item.locationState === "missing" ? "MISSING" : "OFFLINE"}
             </span>
           )}
           {item.volumeRole === "inbox" && (
@@ -702,6 +702,25 @@ export function App() {
     showToast("Saved metadata");
   };
 
+  const handleRemoveMissing = async () => {
+    if (
+      !activeItem ||
+      !window.confirm(
+        `Remove "${activeItem.title}" from the library? Its tags, rating, notes, markers and cover will be deleted.`,
+      )
+    ) {
+      return;
+    }
+    try {
+      await api.removeMissingItem(activeItem.id);
+    } catch (err) {
+      showToast(`Could not remove: ${err}`);
+      return;
+    }
+    await closePlayer();
+    showToast("Removed from library");
+  };
+
   const handleAddTag = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeItem || !newTag.trim()) {
@@ -971,6 +990,15 @@ export function App() {
                   <div className="break-words text-red-300/90">
                     {playerError}
                   </div>
+                  {activeItem.locationState === "missing" && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveMissing}
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-red-800 px-2.5 py-1.5 text-white hover:bg-red-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Remove from library
+                    </button>
+                  )}
                 </div>
               )}
             </div>

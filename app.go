@@ -263,6 +263,10 @@ func (a *App) UpdateItemMeta(itemID, title string, rating int, notes string) err
 	return a.db.UpdateItemMeta(itemID, title, r, notes)
 }
 
+func (a *App) RemoveMissingItem(itemID string) error {
+	return a.db.RemoveMissingItem(itemID)
+}
+
 func (a *App) AddTag(itemID, tagName string) error {
 	return a.db.AddTag(itemID, tagName)
 }

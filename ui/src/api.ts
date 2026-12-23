@@ -147,6 +147,7 @@ declare global {
             rating: number,
             notes: string,
           ) => Promise<void>;
+          RemoveMissingItem: (itemId: string) => Promise<void>;
           AddTag: (itemId: string, tagName: string) => Promise<void>;
           RemoveTag: (itemId: string, tagName: string) => Promise<void>;
           AddPerformer: (itemId: string, name: string) => Promise<void>;
@@ -213,6 +214,7 @@ export const api = {
     notes,
   }: Readonly<ItemMetaUpdate>) =>
     app().UpdateItemMeta(itemId, title, rating, notes),
+  removeMissingItem: (itemId: string) => app().RemoveMissingItem(itemId),
   addTag: (itemId: string, tagName: string) => app().AddTag(itemId, tagName),
   removeTag: (itemId: string, tagName: string) =>
     app().RemoveTag(itemId, tagName),

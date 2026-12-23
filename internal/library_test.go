@@ -82,6 +82,49 @@ func TestOfflineSafeScanAndRenamePreservesMetadata(t *testing.T) {
 	}
 }
 
+func TestRemoveMissingItem(t *testing.T) {
+	db, volDir := newTestLibrary(t)
+	clip := filepath.Join(volDir, "clip.mp4")
+	must(t, os.WriteFile(clip, []byte("clip"), 0o644))
+	scanner := storage.NewScanner(db, nil, nil)
+	vol, err := scanner.RegisterVolume(volDir, "", "", "")
+	must(t, err)
+	_, err = scanner.ScanVolume(vol.ID)
+	must(t, err)
+	items, err := db.ListItems(catalog.ListFilter{})
+	must(t, err)
+	if len(items) != 1 {
+		t.Fatalf("expected 1 item, got %d", len(items))
+	}
+	itemID := items[0].ID
+	must(t, db.AddTag(itemID, "favorite"))
+	cover := filepath.Join(t.TempDir(), "cover.jpg")
+	must(t, os.WriteFile(cover, []byte("jpg"), 0o644))
+	must(t, db.SetCustomCover(itemID, "frame", nil, cover))
+
+	if db.RemoveMissingItem(itemID) == nil {
+		t.Fatal("removed an item whose file is still present")
+	}
+
+	must(t, os.Remove(clip))
+	if res, err := scanner.ScanVolume(vol.ID); err != nil || res.Missing != 1 {
+		t.Fatalf("expected 1 missing, got %+v err=%v", res, err)
+	}
+	must(t, db.RemoveMissingItem(itemID))
+	if items, err := db.ListItems(catalog.ListFilter{}); err != nil || len(items) != 0 {
+		t.Fatalf("expected an empty library, got %+v err=%v", items, err)
+	}
+	if _, err := os.Stat(cover); !os.IsNotExist(err) {
+		t.Fatalf("cover image was left behind: %v", err)
+	}
+
+	// The same file coming back is a new video.
+	must(t, os.WriteFile(clip, []byte("clip"), 0o644))
+	if res, err := scanner.ScanVolume(vol.ID); err != nil || res.NewItems != 1 {
+		t.Fatalf("expected the restored file to be added again, got %+v err=%v", res, err)
+	}
+}
+
 func TestThaiAndEnglishFTS5Search(t *testing.T) {
 	tmp := t.TempDir()
 	db, err := catalog.Open(filepath.Join(tmp, "library.db"))

@@ -830,6 +830,68 @@ func (d *DB) UpdateItemMeta(itemID, title string, rating *int, notes string) err
 	return err
 }
 
+// RemoveMissingItem deletes an item, its metadata, and its cover images. It refuses while any copy of
+// the video is still present, which includes copies on an unplugged drive.
+func (d *DB) RemoveMissingItem(itemID string) error {
+	tx, err := d.sql.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var present bool
+	if err := tx.QueryRow(`
+		SELECT EXISTS(
+			SELECT 1 FROM location l JOIN file f ON f.id = l.file_id
+			WHERE f.item_id = ? AND l.state != 'missing'
+		)
+	`, itemID).Scan(&present); err != nil {
+		return err
+	}
+	if present {
+		return fmt.Errorf("a copy of this video is still in the library")
+	}
+	images, err := itemImagePaths(tx, itemID)
+	if err != nil {
+		return err
+	}
+	// A leftover location row would stop a scan from adding the file again if it comes back.
+	if _, err := tx.Exec(`DELETE FROM location WHERE file_id IN (SELECT id FROM file WHERE item_id = ?)`, itemID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`DELETE FROM item WHERE id = ?`, itemID); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	for _, p := range images {
+		_ = os.Remove(p)
+	}
+	return nil
+}
+
+func itemImagePaths(tx *sql.Tx, itemID string) ([]string, error) {
+	rows, err := tx.Query(`
+		SELECT a.path FROM artifact a JOIN file f ON f.id = a.file_id WHERE f.item_id = ?
+		UNION ALL
+		SELECT path FROM custom_cover WHERE item_id = ?
+	`, itemID, itemID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var p string
+		if err := rows.Scan(&p); err != nil {
+			return nil, err
+		}
+		out = append(out, p)
+	}
+	return out, rows.Err()
+}
+
 // AddTag ensures the tag exists and attaches it to the item.
 func (d *DB) AddTag(itemID, tagName string) error {
 	name := strings.TrimSpace(tagName)

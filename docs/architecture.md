@@ -279,6 +279,7 @@ The worst bug this app could have is treating an unplugged drive as deleted file
 | Known path, new content                     | Replaced or re-encoded | Add a new file to the same item and flag for review    |
 | New path, new content                       | New video              | Create an item, a file, and a location                 |
 
+- **Missing items:** A `missing` item keeps its metadata until the user removes it from the library. Removal is refused while any copy is still present, including on an unplugged drive.
 - **Inbox watcher:** Use `fsnotify` on the `inbox` volume (`~/Downloads/Video`) so new files appear immediately once settled. Scheduled/manual scans remain the source of truth for removable drives.
 - **File types:** Accept `.mp4`, `.mkv`, `.ts`, and `.webm` by extension, then confirm with `ffprobe` (TypeScript source files also end in `.ts`).
 
