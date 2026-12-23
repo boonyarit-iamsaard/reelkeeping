@@ -245,7 +245,7 @@ function PlayerControls({
   return (
     <div className="flex shrink-0 flex-col gap-2.5 border-t border-zinc-800/80 bg-zinc-950 px-4 pt-3 pb-8">
       {/* Seek bar; its preview opens downwards because the native video window covers anything above */}
-      <div className="relative flex h-5 items-center rounded has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500">
+      <div className="relative flex h-5 items-center rounded has-focus-visible:ring-2 has-focus-visible:ring-indigo-500">
         <input
           type="range"
           aria-label="Seek"
@@ -416,7 +416,7 @@ function PlayerControls({
               className="w-20 accent-indigo-500"
             />
             {/* Opens downwards: the native video window covers anything above the controls */}
-            <div className="pointer-events-none absolute top-full left-1/2 mt-1 hidden -translate-x-1/2 rounded border border-zinc-600 bg-zinc-800 px-1.5 py-0.5 font-mono text-[11px] text-zinc-100 group-hover:block group-active:block group-has-[:focus-visible]:block">
+            <div className="pointer-events-none absolute top-full left-1/2 mt-1 hidden -translate-x-1/2 rounded border border-zinc-600 bg-zinc-800 px-1.5 py-0.5 font-mono text-[11px] text-zinc-100 group-hover:block group-active:block group-has-focus-visible:block">
               {volume}%
             </div>
           </div>
@@ -438,7 +438,7 @@ function LockScreen({ onUnlock }: Readonly<LockScreenProps>) {
 
   useEffect(() => pinRef.current?.focus(), []);
 
-  const handleUnlock = (e: React.FormEvent) => {
+  const handleUnlock = (e: React.SubmitEvent) => {
     e.preventDefault();
     if (pinInput === DEFAULT_PIN) {
       onUnlock();
@@ -764,7 +764,7 @@ export function App() {
     showToast("Removed from library");
   };
 
-  const handleAddTag = async (e: React.FormEvent) => {
+  const handleAddTag = async (e: React.SubmitEvent) => {
     e.preventDefault();
     if (!activeItem || !newTag.trim()) {
       return;
@@ -774,7 +774,7 @@ export function App() {
     await reloadDetail(activeItem.id);
   };
 
-  const handleAddPerformer = async (e: React.FormEvent) => {
+  const handleAddPerformer = async (e: React.SubmitEvent) => {
     e.preventDefault();
     if (!activeItem || !newPerformer.trim()) {
       return;
@@ -784,7 +784,7 @@ export function App() {
     await reloadDetail(activeItem.id);
   };
 
-  const handleAddMarker = async (e: React.FormEvent) => {
+  const handleAddMarker = async (e: React.SubmitEvent) => {
     e.preventDefault();
     if (!activeItem) {
       return;
@@ -1038,14 +1038,14 @@ export function App() {
             {/* Native mpv popup window tracks this black container; the left gap keeps the window edge grabbable */}
             <div
               ref={videoSlotRef}
-              className="relative ml-1.5 flex min-h-[240px] flex-1 items-center justify-center bg-black"
+              className="relative ml-1.5 flex min-h-60 flex-1 items-center justify-center bg-black"
             >
               {playerError && (
                 <div className="max-w-md rounded-lg border border-red-700/60 bg-red-950/70 px-4 py-3 text-center text-xs text-red-200">
                   <div className="mb-1 font-semibold">
                     Could not play this video
                   </div>
-                  <div className="break-words text-red-300/90">
+                  <div className="wrap-break-word text-red-300/90">
                     {playerError}
                   </div>
                   {activeItem.locationState === "missing" && (
