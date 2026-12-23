@@ -273,6 +273,10 @@ func (d *DB) migrate() error {
 			error      TEXT
 		);`,
 		`CREATE UNIQUE INDEX IF NOT EXISTS job_active ON job(dedupe_key) WHERE state IN ('queued','running');`,
+		`CREATE TABLE IF NOT EXISTS setting (
+			key   TEXT PRIMARY KEY,
+			value NOT NULL
+		);`,
 		// FTS5 trigram index for Thai + English substring search.
 		`CREATE VIRTUAL TABLE IF NOT EXISTS item_fts USING fts5(
 			item_id UNINDEXED,
@@ -997,6 +1001,22 @@ func (d *DB) SavePlaybackState(itemID string, positionMs int64, incrementPlay bo
 			play_count = playback_state.play_count + excluded.play_count,
 			last_played_at = excluded.last_played_at
 	`, itemID, max(0, positionMs), inc, now)
+	return err
+}
+
+// Volume returns the saved player volume, or 100 if none is saved.
+func (d *DB) Volume() float64 {
+	volume := 100.0
+	_ = d.sql.QueryRow(`SELECT value FROM setting WHERE key = 'volume'`).Scan(&volume)
+	return volume
+}
+
+// SaveVolume stores the player volume shared by all videos.
+func (d *DB) SaveVolume(volume float64) error {
+	_, err := d.sql.Exec(`
+		INSERT INTO setting(key, value) VALUES ('volume', ?)
+		ON CONFLICT(key) DO UPDATE SET value = excluded.value
+	`, volume)
 	return err
 }
 

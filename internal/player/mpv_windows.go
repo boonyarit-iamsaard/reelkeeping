@@ -128,13 +128,13 @@ type mpvResp struct {
 	Data      any    `json:"data"`
 }
 
-// NewMPV creates a player controller using the resolved mpv.exe binary.
-func NewMPV(mpvBin string, onState func(State)) *MPV {
+// NewMPV creates a player controller using the resolved mpv.exe binary and a starting volume (0-100).
+func NewMPV(mpvBin string, volume float64, onState func(State)) *MPV {
 	return &MPV{
 		mpvBin:   mpvBin,
 		pipePath: fmt.Sprintf(`\\.\pipe\reelkeeping-mpv-%d`, os.Getpid()),
 		onState:  onState,
-		state:    State{Volume: 100, Speed: 1.0},
+		state:    State{Volume: volume, Speed: 1.0},
 		pending:  map[int]chan mpvResp{},
 	}
 }
@@ -616,7 +616,8 @@ func (m *MPV) Hide() {
 
 // Command handles playback control actions from the UI.
 func (m *MPV) Command(action string, value float64) error {
-	switch strings.ToLower(action) {
+	action = strings.ToLower(action)
+	switch action {
 	case "toggle-pause":
 		_, err := m.sendCommand("cycle", "pause")
 		return err
@@ -632,15 +633,13 @@ func (m *MPV) Command(action string, value float64) error {
 	case "seek-rel":
 		_, err := m.sendCommand("seek", value/1000.0, "relative")
 		return err
-	case "volume":
+	case "volume", "volume-rel":
 		m.mu.Lock()
-		m.state.Volume = value
-		m.mu.Unlock()
-		_, err := m.sendCommand("set_property", "volume", value)
-		return err
-	case "volume-rel":
-		m.mu.Lock()
-		vol := min(100, max(0, m.state.Volume+value))
+		vol := value
+		if action == "volume-rel" {
+			vol += m.state.Volume
+		}
+		vol = min(100, max(0, vol))
 		unmute := value > 0 && m.state.Muted
 		m.state.Volume = vol
 		if unmute {

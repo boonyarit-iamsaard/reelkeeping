@@ -237,6 +237,11 @@ CREATE TABLE job (
 CREATE UNIQUE INDEX job_active ON job(dedupe_key)
   WHERE state IN ('queued','running');
 
+CREATE TABLE setting (                    -- app-wide values, such as volume
+  key   TEXT PRIMARY KEY,
+  value NOT NULL
+);
+
 CREATE TABLE file_operation (
   id                 TEXT PRIMARY KEY,
   kind               TEXT NOT NULL CHECK (kind IN ('rename','move','trash','restore')),

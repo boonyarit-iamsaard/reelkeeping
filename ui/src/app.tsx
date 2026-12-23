@@ -233,6 +233,8 @@ function PlayerControls({
   const pct =
     duration > 0 ? Math.min(100, (playerState.positionMs / duration) * 100) : 0;
 
+  const volume = playerState.muted ? 0 : Math.round(playerState.volume);
+
   let loopLabel = "Loop";
   if (playerState.loopA !== null) {
     loopLabel = playerState.loopB === null ? "A…" : "A-B";
@@ -380,6 +382,7 @@ function PlayerControls({
           <button
             type="button"
             onClick={() => sendCmd("toggle-mute")}
+            title="Mute (M), volume (↑ / ↓)"
             className="rounded-lg bg-zinc-900 p-1.5 text-zinc-200 hover:bg-zinc-800"
           >
             {playerState.muted ? (
@@ -388,15 +391,22 @@ function PlayerControls({
               <Volume2 className="h-4 w-4" />
             )}
           </button>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={playerState.muted ? 0 : playerState.volume}
-            onChange={(e) => sendCmd("volume", Number(e.target.value))}
-            title="Volume (↑ / ↓)"
-            className="w-20 accent-indigo-500"
-          />
+          <div className="group relative flex items-center">
+            <input
+              type="range"
+              aria-label="Volume"
+              aria-valuetext={`${volume}%`}
+              min={0}
+              max={100}
+              value={volume}
+              onChange={(e) => sendCmd("volume", Number(e.target.value))}
+              className="w-20 accent-indigo-500"
+            />
+            {/* Opens downwards: the native video window covers anything above the controls */}
+            <div className="pointer-events-none absolute top-full left-1/2 mt-1 hidden -translate-x-1/2 rounded border border-zinc-600 bg-zinc-800 px-1.5 py-0.5 font-mono text-[11px] text-zinc-100 group-hover:block group-active:block group-has-[:focus-visible]:block">
+              {volume}%
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -503,6 +513,7 @@ export function App() {
   const [locked, setLocked] = useState(false);
 
   const videoSlotRef = useRef<HTMLDivElement | null>(null);
+  const volumeChangedAt = useRef(0);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -542,7 +553,13 @@ export function App() {
     const off2 = api.onEvent("library:changed", () => {
       void refreshLibrary();
     });
-    const off3 = api.onEvent("player:state", setPlayerState);
+    const off3 = api.onEvent("player:state", (st) => {
+      // A state sent just before a volume change would pull the slider back.
+      const keepVolume = Date.now() - volumeChangedAt.current < 500;
+      setPlayerState((s) =>
+        keepVolume ? { ...st, volume: s.volume, muted: s.muted } : st,
+      );
+    });
     return () => {
       off1();
       off2();
@@ -590,6 +607,19 @@ export function App() {
 
   const sendCmd = useCallback(
     (action: string, value = 0) => {
+      if (action === "volume" || action === "volume-rel") {
+        volumeChangedAt.current = Date.now();
+        setPlayerState((s) => ({
+          ...s,
+          volume:
+            action === "volume"
+              ? value
+              : Math.max(0, Math.min(100, s.volume + value)),
+          muted: s.muted && value <= 0,
+        }));
+      } else {
+        volumeChangedAt.current = 0;
+      }
       api.playerCommand(action, value).catch((err) => {
         const msg = err instanceof Error ? err.message : String(err);
         showToast(`Player error: ${msg}`);

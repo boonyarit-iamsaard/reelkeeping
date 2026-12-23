@@ -125,6 +125,25 @@ func TestRemoveMissingItem(t *testing.T) {
 	}
 }
 
+func TestVolumeSurvivesReopen(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "library.db")
+	db, err := catalog.Open(dbPath)
+	must(t, err)
+	if v := db.Volume(); v != 100 {
+		t.Fatalf("expected default volume 100, got %v", v)
+	}
+	must(t, db.SaveVolume(50))
+	must(t, db.SaveVolume(10))
+	must(t, db.Close())
+
+	db, err = catalog.Open(dbPath)
+	must(t, err)
+	defer db.Close()
+	if v := db.Volume(); v != 10 {
+		t.Fatalf("expected volume 10 after reopening, got %v", v)
+	}
+}
+
 func TestThaiAndEnglishFTS5Search(t *testing.T) {
 	tmp := t.TempDir()
 	db, err := catalog.Open(filepath.Join(tmp, "library.db"))

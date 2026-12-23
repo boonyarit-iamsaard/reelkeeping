@@ -102,7 +102,7 @@ func TestMPVStartsWithAppArguments(t *testing.T) {
 	if _, err := os.Stat(mpvBin); err != nil {
 		t.Skip("mpv.exe not found")
 	}
-	m := NewMPV(mpvBin, nil)
+	m := NewMPV(mpvBin, 10, nil)
 	m.pipePath += "-args-test"
 	m.hostHWND = 1 // idle mpv never draws, so no real window is needed
 	m.state.Muted = true
@@ -116,12 +116,15 @@ func TestMPVStartsWithAppArguments(t *testing.T) {
 	if resp, err := m.sendCommand("get_property", "mute"); err != nil || resp.Data != true {
 		t.Fatalf("mute not applied at startup: %+v err=%v", resp, err)
 	}
+	if resp, err := m.sendCommand("get_property", "volume"); err != nil || resp.Data != 10.0 {
+		t.Fatalf("volume not applied at startup: %+v err=%v", resp, err)
+	}
 
 	// Lowering keeps mute, raising clears it, and the level stays within 0-100.
 	for _, step := range []struct {
 		delta, volume float64
 		muted         bool
-	}{{-30, 70, true}, {50, 100, false}, {-500, 0, false}} {
+	}{{-5, 5, true}, {500, 100, false}, {-500, 0, false}} {
 		if err := m.Command("volume-rel", step.delta); err != nil {
 			t.Fatal(err)
 		}
@@ -130,5 +133,18 @@ func TestMPVStartsWithAppArguments(t *testing.T) {
 		if vol.Data != step.volume || mute.Data != step.muted {
 			t.Fatalf("after %+v: volume=%v mute=%v", step, vol.Data, mute.Data)
 		}
+	}
+
+	// Moving the slider while muted also clears mute.
+	if err := m.Command("toggle-mute", 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Command("volume", 40); err != nil {
+		t.Fatal(err)
+	}
+	vol, _ := m.sendCommand("get_property", "volume")
+	mute, _ := m.sendCommand("get_property", "mute")
+	if vol.Data != 40.0 || mute.Data != false {
+		t.Fatalf("after slider: volume=%v mute=%v", vol.Data, mute.Data)
 	}
 }

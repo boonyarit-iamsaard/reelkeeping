@@ -70,7 +70,7 @@ func (a *App) startup(ctx context.Context) {
 	})
 	_ = a.scanner.StartWatcher()
 
-	a.mpv = player.NewMPV(a.tools.MPV, func(st player.State) {
+	a.mpv = player.NewMPV(a.tools.MPV, db.Volume(), func(st player.State) {
 		wailsRuntime.EventsEmit(ctx, "player:state", st)
 		a.mu.Lock()
 		shouldSave := st.ItemID != "" && time.Since(a.lastSaveAt) > 2*time.Second
@@ -80,6 +80,7 @@ func (a *App) startup(ctx context.Context) {
 		a.mu.Unlock()
 		if shouldSave {
 			_ = a.db.SavePlaybackState(st.ItemID, st.PositionMs, false)
+			_ = a.db.SaveVolume(st.Volume)
 		}
 	})
 
@@ -120,6 +121,7 @@ func findSampleMediaDir() string {
 func (a *App) shutdown(ctx context.Context) {
 	if a.mpv != nil {
 		st := a.mpv.CurrentState()
+		_ = a.db.SaveVolume(st.Volume)
 		if st.ItemID != "" && a.db != nil {
 			_ = a.db.SavePlaybackState(st.ItemID, st.PositionMs, false)
 		}
