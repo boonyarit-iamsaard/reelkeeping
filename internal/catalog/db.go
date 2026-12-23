@@ -1033,6 +1033,20 @@ func (d *DB) SetCustomCover(itemID, source string, frameMs *int64, path string) 
 	return err
 }
 
+// ClearCustomCover deletes the item's custom cover and its image, so the automatic cover shows again.
+func (d *DB) ClearCustomCover(itemID string) error {
+	var path string
+	err := d.sql.QueryRow(`DELETE FROM custom_cover WHERE item_id = ? RETURNING path`, itemID).Scan(&path)
+	if err == sql.ErrNoRows {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	_ = os.Remove(path)
+	return nil
+}
+
 // CoverPathForItem returns custom cover path if set, otherwise auto-generated cover path.
 func (d *DB) CoverPathForItem(itemID string) (string, error) {
 	var customPath string

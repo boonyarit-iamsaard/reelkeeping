@@ -216,6 +216,7 @@ interface PlayerControlsProps {
   cacheBust: number;
   sendCmd: (action: string, value?: number) => void;
   onCaptureCover: () => void;
+  onClearCover: () => void;
 }
 
 function PlayerControls({
@@ -224,6 +225,7 @@ function PlayerControls({
   cacheBust,
   sendCmd,
   onCaptureCover,
+  onClearCover,
 }: Readonly<PlayerControlsProps>) {
   const [seekPreview, setSeekPreview] = useState<{
     ratio: number;
@@ -378,6 +380,17 @@ function PlayerControls({
           >
             <Camera className="h-3.5 w-3.5" /> Set Cover
           </button>
+          {item.hasCustomCover && (
+            <button
+              type="button"
+              onClick={onClearCover}
+              className="rounded-lg bg-zinc-900 p-1.5 text-zinc-200 hover:bg-zinc-800"
+              aria-label="Remove custom cover"
+              title="Remove custom cover and use the automatic one"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
 
           <button
             type="button"
@@ -803,6 +816,21 @@ export function App() {
     showToast("Saved current frame as custom cover");
   };
 
+  const handleClearCover = async () => {
+    if (!activeItem) {
+      return;
+    }
+    try {
+      await api.clearCustomCover(activeItem.id);
+    } catch (err) {
+      showToast(`Could not remove cover: ${err}`);
+      return;
+    }
+    setCacheBust((c) => c + 1);
+    await reloadDetail(activeItem.id);
+    showToast("Removed custom cover");
+  };
+
   if (locked) {
     return <LockScreen onUnlock={() => setLocked(false)} />;
   }
@@ -1039,6 +1067,7 @@ export function App() {
               cacheBust={cacheBust}
               sendCmd={sendCmd}
               onCaptureCover={handleCaptureCover}
+              onClearCover={handleClearCover}
             />
           </div>
 

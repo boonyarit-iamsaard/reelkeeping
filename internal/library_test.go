@@ -125,6 +125,26 @@ func TestRemoveMissingItem(t *testing.T) {
 	}
 }
 
+func TestClearCustomCover(t *testing.T) {
+	db, dir := newTestLibrary(t)
+	_, err := db.Raw().Exec(`INSERT INTO item(id, title, created_at, updated_at) VALUES ('1', 'clip', 0, 0)`)
+	must(t, err)
+	cover := filepath.Join(dir, "cover.jpg")
+	must(t, os.WriteFile(cover, []byte("jpg"), 0o644))
+	must(t, db.SetCustomCover("1", "frame", nil, cover))
+
+	must(t, db.ClearCustomCover("1"))
+	detail, err := db.GetItemDetail("1")
+	must(t, err)
+	if detail.HasCustom {
+		t.Fatal("custom cover is still set")
+	}
+	if _, err := os.Stat(cover); !os.IsNotExist(err) {
+		t.Fatalf("cover image was left behind: %v", err)
+	}
+	must(t, db.ClearCustomCover("1")) // nothing set: no error
+}
+
 func TestVolumeSurvivesReopen(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "library.db")
 	db, err := catalog.Open(dbPath)

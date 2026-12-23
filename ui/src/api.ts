@@ -170,6 +170,7 @@ declare global {
           PlayerStop: () => Promise<void>;
           PlayerCommand: (action: string, value: number) => Promise<void>;
           CaptureFrameCover: (itemId: string) => Promise<void>;
+          ClearCustomCover: (itemId: string) => Promise<void>;
           BossKeyActivate: () => Promise<void>;
         };
       };
@@ -233,6 +234,7 @@ export const api = {
   playerCommand: (action: string, value = 0) =>
     app().PlayerCommand(action, value),
   captureFrameCover: (itemId: string) => app().CaptureFrameCover(itemId),
+  clearCustomCover: (itemId: string) => app().ClearCustomCover(itemId),
   bossKeyActivate: () => app().BossKeyActivate(),
   onEvent: <Name extends keyof BackendEvents>(
     name: Name,

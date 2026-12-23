@@ -359,6 +359,10 @@ func (a *App) CaptureFrameCover(itemID string) error {
 	return nil
 }
 
+func (a *App) ClearCustomCover(itemID string) error {
+	return a.db.ClearCustomCover(itemID)
+}
+
 func (a *App) BossKeyActivate() {
 	if a.mpv != nil {
 		a.mpv.BossHide()
