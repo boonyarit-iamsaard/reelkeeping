@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/fsnotify/fsnotify v1.10.1
-	github.com/wailsapp/wails/v2 v2.17.3
+	github.com/wailsapp/wails/v2 v2.17.4
 	golang.org/x/sys v0.51.0
 	lukechampine.com/blake3 v1.5.3
 	modernc.org/sqlite v1.64.0
